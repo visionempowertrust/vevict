@@ -1049,6 +1049,27 @@ async function saveAssessment(event) {
   }
 }
 
+async function deleteAssessment() {
+  if (!editAssessmentId) return;
+  const student = selectedStudent();
+  const date = $("#assessment-date").value || "the recorded date";
+  const description = student?.name ? `${student.name}'s assessment from ${date}` : `this assessment from ${date}`;
+  if (!confirm(`Permanently delete ${description}?\n\nThis action cannot be undone.`)) return;
+  const button = $("#delete-assessment");
+  button.disabled = true;
+  $("#assessment-entry-status").textContent = "Deleting...";
+  try {
+    await dbStore.deleteAssessmentEntry(editAssessmentId);
+    clearDraft();
+    alert("Assessment Deleted Successfully");
+    window.location.href = "assessment-dashboard.html";
+  } catch (error) {
+    button.disabled = false;
+    $("#assessment-entry-status").textContent = "Delete failed";
+    alert(`Could not delete assessment: ${error.message}`);
+  }
+}
+
 async function loadData() {
   if (!dbStore?.isEnabled()) {
     $("#assessment-entry-status").textContent = "Supabase not configured";
@@ -1073,6 +1094,7 @@ async function loadData() {
     if (editAssessmentId) {
       $("#assessment-entry-title").textContent = "Edit Assessment";
       $("#save-assessment").textContent = "Update assessment";
+      $("#delete-assessment").classList.remove("hidden");
       const draft = loadDraft();
       if (draft?.assessmentId === editAssessmentId) {
         restoreDraft();
@@ -1157,5 +1179,6 @@ $("#assessment-upload-file").addEventListener("change", (event) => {
   event.target.value = "";
 });
 $("#preview-assessment").addEventListener("click", previewAssessment);
+$("#delete-assessment").addEventListener("click", deleteAssessment);
 $("#assessment-entry-form").addEventListener("submit", saveAssessment);
 loadData();

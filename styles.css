@@ -545,6 +545,16 @@ body {
   background: var(--surface-soft);
 }
 
+.danger-button {
+  border-color: #a61b1b;
+  background: #a61b1b;
+  color: #fff;
+}
+
+.danger-button:hover {
+  background: #7f1515;
+}
+
 .sidebar {
   background: #fff;
   border-right: 1px solid var(--line);

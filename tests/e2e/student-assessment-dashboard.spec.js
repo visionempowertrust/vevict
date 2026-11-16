@@ -180,8 +180,10 @@ test("student, facilitator and assessment entries appear correctly on the dashbo
     await expect(page.getByRole("heading", { name: "School-level analysis for all schools in this state" })).toBeVisible();
     await expect(page.locator("#assessment-analysis-output")).toContainText("VICT Test School");
     await expect(page.locator("#analysis-grade-mode")).toHaveValue("without-grade");
+    await expect(page.locator("[data-state-summary-analysis] th", { hasText: "Grade" })).toHaveCount(0);
     await expect(page.locator("[data-state-school-analysis] th", { hasText: "Grade" })).toHaveCount(0);
     await page.selectOption("#analysis-grade-mode", "with-grade");
+    await expect(page.locator("[data-state-summary-analysis] th", { hasText: "Grade" })).toHaveCount(1);
     await expect(page.locator("[data-state-school-analysis] th", { hasText: "Grade" })).toHaveCount(1);
   });
 
@@ -215,6 +217,16 @@ test("student, facilitator and assessment entries appear correctly on the dashbo
       yearsInVictProgram: 0,
       levelSelectionReason: "Not known"
     });
+
+    await page.goto("/assessment-entry.html?edit=assessment-e2e-old-context");
+    await expect(page.locator("#delete-assessment")).toBeVisible();
+    await page.click("#delete-assessment");
+    await expect(page).toHaveURL(/assessment-dashboard\.html$/);
+    const deletedAssessment = await page.evaluate(() => {
+      const data = JSON.parse(localStorage.getItem("vict-e2e-database"));
+      return data.assessments.find((entry) => entry.id === "assessment-e2e-old-context");
+    });
+    expect(deletedAssessment).toBeUndefined();
   });
 });
 

@@ -102,6 +102,12 @@
     async loadAssessmentEntry(id) {
       return read().assessments.find((entry) => entry.id === id) || null;
     },
+    async deleteAssessmentEntry(id) {
+      const data = read();
+      data.assessments = data.assessments.filter((entry) => entry.id !== id);
+      write(data);
+      return id;
+    },
     async loadAssessmentDashboardData() {
       return read().assessments;
     },

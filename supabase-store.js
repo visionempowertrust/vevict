@@ -504,6 +504,19 @@
     return fromAssessmentEntryRow(data);
   }
 
+  async function deleteAssessmentEntry(assessmentId) {
+    if (!client) throw new Error("Supabase is not configured.");
+    const { data, error } = await client
+      .from("assessment_entries")
+      .delete()
+      .eq("id", assessmentId)
+      .select("id")
+      .single();
+    if (error) throw error;
+    if (!data?.id) throw new Error("Supabase did not confirm the assessment deletion.");
+    return data.id;
+  }
+
   async function loadAssessmentDashboardData() {
     if (!client) return null;
     const { data, error } = await loadAllAssessmentEntryRows();
@@ -964,6 +977,7 @@
     loadAssessmentEntryData,
     saveAssessmentEntry,
     loadAssessmentEntry,
+    deleteAssessmentEntry,
     loadAssessmentDashboardData
   };
 })();

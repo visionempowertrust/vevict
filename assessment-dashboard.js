@@ -421,9 +421,9 @@ function renderSchoolStudents(entries, includeGrade) {
 }
 
 function renderStateAnalysis(entries) {
-  const includeSchoolGrade = currentAnalysisFilters().gradeMode !== "without-grade";
-  const rows = aggregateOutcomeRatings(entries, false, true);
-  const schoolRows = aggregateOutcomeRatings(entries, true, includeSchoolGrade);
+  const includeGrade = currentAnalysisFilters().gradeMode !== "without-grade";
+  const rows = aggregateOutcomeRatings(entries, false, includeGrade);
+  const schoolRows = aggregateOutcomeRatings(entries, true, includeGrade);
   const schoolCount = new Set(entries.map((entry) => `${entry.district || ""}|${entry.school || ""}`).filter((key) => key !== "|")).size;
   const studentCount = new Set(entries.map(studentKey)).size;
   return `
@@ -434,9 +434,9 @@ function renderStateAnalysis(entries) {
     </div>
     <h2>State-level analysis</h2>
     <div class="table-wrap">
-      <table class="data-table assessment-dashboard-table">
-        <thead><tr><th>Grade</th><th>Level</th><th>CT Skill</th><th>Assessments</th><th>Students</th><th>Missing</th><th>Adequate</th><th>Acquired</th></tr></thead>
-        <tbody>${rows.length ? rows.map((row) => renderOutcomeAggregateRow(row, true)).join("") : '<tr><td colspan="8" class="muted">No qualitative CT outcome ratings recorded for this filter.</td></tr>'}</tbody>
+      <table class="data-table assessment-dashboard-table" data-state-summary-analysis>
+        <thead><tr>${includeGrade ? "<th>Grade</th>" : ""}<th>Level</th><th>CT Skill</th><th>Assessments</th><th>Students</th><th>Missing</th><th>Adequate</th><th>Acquired</th></tr></thead>
+        <tbody>${rows.length ? rows.map((row) => renderOutcomeAggregateRow(row, includeGrade)).join("") : `<tr><td colspan="${includeGrade ? 8 : 7}" class="muted">No qualitative CT outcome ratings recorded for this filter.</td></tr>`}</tbody>
       </table>
     </div>
     <p class="muted">Analysis uses each student's latest completed assessment at each assessment level. Repeated assessments at the same level are counted once.</p>
@@ -444,8 +444,8 @@ function renderStateAnalysis(entries) {
     <h2>School-level analysis for all schools in this state</h2>
     <div class="table-wrap">
       <table class="data-table assessment-dashboard-table" data-state-school-analysis>
-        <thead><tr><th>School</th>${includeSchoolGrade ? "<th>Grade</th>" : ""}<th>Level</th><th>CT Skill</th><th>Assessments</th><th>Students</th><th>Missing</th><th>Adequate</th><th>Acquired</th></tr></thead>
-        <tbody>${schoolRows.length ? schoolRows.map((row) => renderOutcomeAggregateRow(row, includeSchoolGrade)).join("") : `<tr><td colspan="${includeSchoolGrade ? 9 : 8}" class="muted">No school-level outcome ratings recorded for this state.</td></tr>`}</tbody>
+        <thead><tr><th>School</th>${includeGrade ? "<th>Grade</th>" : ""}<th>Level</th><th>CT Skill</th><th>Assessments</th><th>Students</th><th>Missing</th><th>Adequate</th><th>Acquired</th></tr></thead>
+        <tbody>${schoolRows.length ? schoolRows.map((row) => renderOutcomeAggregateRow(row, includeGrade)).join("") : `<tr><td colspan="${includeGrade ? 9 : 8}" class="muted">No school-level outcome ratings recorded for this state.</td></tr>`}</tbody>
       </table>
     </div>
   `;
